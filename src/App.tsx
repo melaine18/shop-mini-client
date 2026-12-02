@@ -13,7 +13,6 @@ import type { CartItem } from "./utils/cart";
 import "./App.css";
 
 function App() {
-  // State: dữ liệu thay đổi theo thao tác của người dùng
   const [cart, setCart] = useState<CartItem[]>([]);
   const [keyword, setKeyword] = useState("");
   const [category, setCategory] = useState("");
@@ -25,7 +24,6 @@ function App() {
     sort: sort || undefined,
   });
 
-  // Hàm xử lý sự kiện: luôn tạo mảng mới, không sửa trực tiếp state cũ
   const handleAdd = (product: Product) => {
     setCart((prev) => addToCart(prev, product));
     setShowCart(true);
@@ -40,9 +38,25 @@ function App() {
   };
 
   return (
-    <>
+    <div className="app-shell">
       <Header cartCount={countItems(cart)} onCartClick={() => setShowCart(!showCart)} />
+
       <main>
+        <section className="hero">
+          <div className="container hero-inner">
+            <div className="hero-copy">
+              <span className="eyebrow">Bộ sưu tập mới</span>
+              <h1>Đồ dùng tốt,<br /><span>giá luôn vừa túi.</span></h1>
+              <p>Khám phá những sản phẩm được chọn lọc cho cuộc sống hàng ngày.</p>
+            </div>
+            <div className="hero-badge" aria-hidden="true">
+              <span>Ưu đãi</span>
+              <strong>-25%</strong>
+              <small>tuần này</small>
+            </div>
+          </div>
+        </section>
+
         <SearchBar
           keyword={keyword}
           category={category}
@@ -52,18 +66,24 @@ function App() {
           onCategoryChange={setCategory}
           onSortChange={setSort}
         />
-        <ProductList title="Sản phẩm" items={visibleProducts} onAdd={handleAdd} />
+
+        <ProductList title="Sản phẩm nổi bật" items={visibleProducts} onAdd={handleAdd} />
       </main>
+
       {showCart && (
-        <CartPanel
-          items={cart}
-          onChangeQuantity={handleChangeQuantity}
-          onRemove={handleRemove}
-          onClose={() => setShowCart(false)}
-        />
+        <div className="cart-overlay" onMouseDown={(e) => {
+          if (e.target === e.currentTarget) setShowCart(false);
+        }}>
+          <CartPanel
+            items={cart}
+            onChangeQuantity={handleChangeQuantity}
+            onRemove={handleRemove}
+            onClose={() => setShowCart(false)}
+          />
+        </div>
       )}
       <Footer />
-    </>
+    </div>
   );
 }
 
