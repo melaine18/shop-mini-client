@@ -5,6 +5,8 @@ import ProductDetailPage from "./pages/ProductDetailPage";
 import CartPage from "./pages/CartPage";
 import AboutPage from "./pages/AboutPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import CheckoutPage from "./pages/CheckoutPage";
+import OrderSuccessPage from "./pages/OrderSuccessPage";
 import "./App.css";
 
 function App() {
@@ -16,6 +18,8 @@ function App() {
         <Route path="cart" element={<CartPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
+        <Route path="checkout" element={<CheckoutPage />} />
+<Route path="orders/:id" element={<OrderSuccessPage />} />
       </Route>
     </Routes>
   );

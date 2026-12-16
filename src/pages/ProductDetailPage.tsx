@@ -4,18 +4,27 @@ import type { Product } from "../data/products";
 import { getProductById } from "../services/productService";
 import { formatPrice } from "../utils/format";
 import { useCart } from "../hooks/useCart";
+import { getErrorMessage } from "../services/api";
 
 export default function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { add } = useCart();
-  const [product, setProduct] = useState<Product | undefined>();
+  const [product, setProduct] = useState<Product | null>(null);
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
     setLoading(true);
-    getProductById(Number(id)).then(setProduct).finally(() => setLoading(false));
+    setProduct(null);
+    getProductById(Number(id))
+      .then((p) => {
+        setProduct(p);
+        setError("");
+      })
+      .catch((err) => setError(getErrorMessage(err)))
+      .finally(() => setLoading(false));
   }, [id]);
 
   if (loading)
@@ -25,16 +34,14 @@ export default function ProductDetailPage() {
         Đang tải sản phẩm...
       </div>
     );
-  if (!product)
+  if (error || !product) {
     return (
-      <div className="container page-message">
-        <span>?</span>
-        <h1>Không tìm thấy sản phẩm</h1>
-        <Link className="primary-link" to="/">
-          ← Về trang chủ
-        </Link>
+      <div className="container status">
+        <p className="error">{error || "Không tìm thấy sản phẩm"}</p>
+        <Link to="/">← Về trang chủ</Link>
       </div>
     );
+  }
 
   const handleBuy = () => {
     add(product, quantity);

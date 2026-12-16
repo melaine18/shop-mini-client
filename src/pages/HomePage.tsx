@@ -1,78 +1,69 @@
 import { useEffect, useState } from "react";
 import SearchBar from "../components/SearchBar";
 import ProductList from "../components/ProductList";
-import type { Product } from "../data/products";
-import { getProducts } from "../services/productService";
-import { filterProducts, getCategories } from "../utils/product";
-import type { SortOrder } from "../utils/product";
+import Pagination from "../components/Pagination";
+import type { Category, ProductPage, ProductSort } from "../types/api";
+import { getCategories, getProducts } from "../services/productService";
+import { getErrorMessage } from "../services/api";
 
 export default function HomePage() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [data, setData] = useState<ProductPage | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [keyword, setKeyword] = useState("");
-  const [category, setCategory] = useState("");
-  const [sort, setSort] = useState<SortOrder | "">("");
+  const [categoryId, setCategoryId] = useState("");
+  const [sort, setSort] = useState<ProductSort>("newest");
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
-    getProducts()
-      .then((data) => setProducts(data))
-      .catch((err: Error) => setError(err.message))
-      .finally(() => setLoading(false));
+    getCategories().then(setCategories).catch(() => setCategories([]));
   }, []);
 
-  const visible = filterProducts(products, {
-    keyword,
-    category: category || undefined,
-    sort: sort || undefined,
-  });
+  useEffect(() => {
+    setLoading(true);
+    const timer = setTimeout(() => {
+      getProducts({
+        keyword: keyword || undefined,
+        categoryId: categoryId ? Number(categoryId) : undefined,
+        sort,
+        page,
+        limit: 8,
+      })
+        .then((res) => {
+          setData(res);
+          setError("");
+        })
+        .catch((err) => setError(getErrorMessage(err)))
+        .finally(() => setLoading(false));
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [keyword, categoryId, sort, page]);
+
+  const changeFilter = (fn: () => void) => {
+    fn();
+    setPage(1);
+  };
 
   return (
     <>
-      <section className="hero">
-        <div className="container hero-inner">
-          <div className="hero-copy">
-            <span className="eyebrow">Bộ sưu tập mới</span>
-            <h1>
-              Đồ dùng tốt,
-              <br />
-              <span>giá luôn vừa túi.</span>
-            </h1>
-            <p>
-              Khám phá những sản phẩm được chọn lọc cho cuộc sống hàng ngày.
-            </p>
-          </div>
-          <div className="hero-badge" aria-hidden="true">
-            <span>Ưu đãi</span>
-            <strong>-25%</strong>
-            <small>tuần này</small>
-          </div>
+      <SearchBar
+        keyword={keyword}
+        categoryId={categoryId}
+        sort={sort}
+        categories={categories}
+        onKeywordChange={(v) => changeFilter(() => setKeyword(v))}
+        onCategoryChange={(v) => changeFilter(() => setCategoryId(v))}
+        onSortChange={(v) => changeFilter(() => setSort(v))}
+      />
+      {error && <p className="container status error">{error}</p>}
+      {loading && !data && <p className="container status">Đang tải sản phẩm...</p>}
+      {data && (
+        <div className={loading ? "loading-fade" : ""}>
+          <ProductList title="Sản phẩm" items={data.items} />
+          <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} />
         </div>
-      </section>
-
-      {loading ? (
-        <div className="container status status-card">
-          <span className="loader" />
-          Đang tải sản phẩm...
-        </div>
-      ) : error ? (
-        <div className="container status status-card error">
-          <strong>Không thể tải dữ liệu</strong>
-          <p>{error}</p>
-        </div>
-      ) : (
-        <>
-          <SearchBar
-            keyword={keyword}
-            category={category}
-            sort={sort}
-            categories={getCategories(products)}
-            onKeywordChange={setKeyword}
-            onCategoryChange={setCategory}
-            onSortChange={setSort}
-          />
-          <ProductList title="Sản phẩm nổi bật" items={visible} />
-        </>
       )}
     </>
   );
