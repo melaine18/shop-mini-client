@@ -37,4 +37,4 @@ export default function SearchBar(props: Props) {
       </select>
     </div>
   );
-}
+}    

@@ -267,3 +267,13 @@ main { min-height: calc(100vh - 76px); }
   .product-price { display: flex; align-items: center; }
   .add-btn { min-width: 124px; }
 }
+.hello { font-size: 0.9rem; color: #e2e8f0; }
+.logout-btn {
+  background: transparent;
+  color: #f8fafc;
+  border: 1px solid #64748b;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.logout-btn:hover { border-color: #f97316; color: #f97316; }

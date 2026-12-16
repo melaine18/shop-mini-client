@@ -1,9 +1,10 @@
 import { Link, NavLink } from "react-router";
 import { useCart } from "../hooks/useCart";
+import { useAuth } from "../hooks/useAuth";
 
 export default function Header() {
   const { count } = useCart();
-  return (
+const { user, logout } = useAuth();  return (
     <header className="header">
       <div className="container header-inner">
         <Link to="/" className="logo" aria-label="ShopMini trang chủ">
@@ -14,6 +15,16 @@ export default function Header() {
           <NavLink to="/" end>
             Trang chủ
           </NavLink>
+          {user && <NavLink to="/my-orders">Đơn của tôi</NavLink>}
+{user?.role === "admin" && <NavLink to="/admin/products">Quản trị</NavLink>}
+{user ? (
+  <>
+    <span className="hello">Chào, {user.fullName}</span>
+    <button className="logout-btn" onClick={logout}>Đăng xuất</button>
+  </>
+) : (
+  <NavLink to="/login">Đăng nhập</NavLink>
+)}
           <NavLink to="/about">Giới thiệu</NavLink>
           <NavLink to="/cart">Giỏ hàng</NavLink>
         </nav>

@@ -36,7 +36,7 @@ export default function HomePage() {
         })
         .catch((err) => setError(getErrorMessage(err)))
         .finally(() => setLoading(false));
-    }, 400);
+    }, 350);
 
     return () => clearTimeout(timer);
   }, [keyword, categoryId, sort, page]);
@@ -48,6 +48,43 @@ export default function HomePage() {
 
   return (
     <>
+      <section className="hero">
+        <div className="container hero-inner">
+          <div className="hero-copy">
+            <span className="eyebrow">Chào mừng đến ShopMini</span>
+            <h1>
+              Mua sắm dễ dàng,
+              <br />
+              <span>chọn món yêu thích.</span>
+            </h1>
+            <p>
+              Tìm kiếm sản phẩm, lọc theo danh mục và đặt hàng trong vài bước đơn
+              giản.
+            </p>
+            <a
+              className="hero-cta"
+              href="#products"
+            >
+              Khám phá sản phẩm{" "}
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+          <div className="hero-badge" aria-hidden="true">
+            <span>SHOP</span>
+            <strong>mini</strong>
+            <small>Mỗi ngày</small>
+          </div>
+          <span
+            className="hero-decoration hero-decoration-one"
+            aria-hidden="true"
+          />
+          <span
+            className="hero-decoration hero-decoration-two"
+            aria-hidden="true"
+          />
+        </div>
+      </section>
+
       <SearchBar
         keyword={keyword}
         categoryId={categoryId}
@@ -57,12 +94,35 @@ export default function HomePage() {
         onCategoryChange={(v) => changeFilter(() => setCategoryId(v))}
         onSortChange={(v) => changeFilter(() => setSort(v))}
       />
-      {error && <p className="container status error">{error}</p>}
-      {loading && !data && <p className="container status">Đang tải sản phẩm...</p>}
+
+      {error && (
+        <div className="container api-alert" role="alert">
+          <span aria-hidden="true">!</span>
+          <div>
+            <strong>Không tải được sản phẩm</strong>
+            <p>{error}</p>
+          </div>
+        </div>
+      )}
+      {loading && !data && (
+        <div className="container status status-card" role="status">
+          <span className="loader" />
+          Đang tải sản phẩm...
+        </div>
+      )}
       {data && (
         <div className={loading ? "loading-fade" : ""}>
-          <ProductList title="Sản phẩm" items={data.items} />
-          <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} />
+          <ProductList title="Sản phẩm nổi bật" items={data.items} />
+          {loading && (
+            <p className="container refresh-status" role="status">
+              Đang cập nhật danh sách…
+            </p>
+          )}
+          <Pagination
+            page={data.page}
+            totalPages={data.totalPages}
+            onChange={setPage}
+          />
         </div>
       )}
     </>
