@@ -12,6 +12,7 @@ import RegisterPage from "./pages/RegisterPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import MyOrdersPage from "./pages/MyOrdersPage";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
+import EditProductPage from "./pages/admin/EditProductPage";
 import "./App.css";
 
 function App() {
@@ -37,6 +38,14 @@ function App() {
   element={
     <ProtectedRoute role="admin">
       <AdminProductsPage />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="admin/products/:id/edit"
+  element={
+    <ProtectedRoute role="admin">
+      <EditProductPage />
     </ProtectedRoute>
   }
 />

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { Link } from "react-router";
 import type { Product } from "../../data/products";
 import type { Category } from "../../types/api";
 import {
@@ -7,7 +8,6 @@ import {
   deleteProduct,
   getCategories,
   getProducts,
-  updateProduct,
 } from "../../services/productService";
 import type { ProductInput } from "../../services/productService";
 import { getErrorMessage } from "../../services/api";
@@ -26,8 +26,9 @@ export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [form, setForm] = useState<ProductInput>(EMPTY);
-  const [editingId, setEditingId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
@@ -46,40 +47,30 @@ export default function AdminProductsPage() {
 
   const resetForm = () => {
     setForm(EMPTY);
-    setEditingId(null);
-  };
-
-  const handleEdit = (p: Product) => {
-    setEditingId(p.id);
-    setForm({
-      name: p.name,
-      price: p.price,
-      stock: p.stock,
-      categoryId: p.categoryId ?? 0,
-      image: p.image || "",
-      description: p.description || "",
-    });
-    setMessage("");
-    setError("");
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
     setMessage("");
+    setSaving(true);
     try {
-      if (editingId) {
-        await updateProduct(editingId, form);
-        setMessage("Đã cập nhật sản phẩm");
-      } else {
-        await createProduct(form);
-        setMessage("Đã thêm sản phẩm");
-      }
+      await createProduct(form);
+      setMessage("Đã thêm sản phẩm");
       resetForm();
+      setShowAddModal(false);
       load();
     } catch (err) {
       setError(getErrorMessage(err));
+    } finally {
+      setSaving(false);
     }
+  };
+
+  const closeAddModal = () => {
+    if (saving) return;
+    setShowAddModal(false);
+    setError("");
   };
 
   const handleDelete = async (p: Product) => {
@@ -97,86 +88,121 @@ export default function AdminProductsPage() {
 
   return (
     <div className="container">
-      <h2 className="section-title">Quản trị sản phẩm</h2>
-
-      <form className="form admin-form" onSubmit={handleSubmit}>
-        <h3>{editingId ? `Sửa sản phẩm #${editingId}` : "Thêm sản phẩm mới"}</h3>
-        <label>
-          Tên sản phẩm
-          <input
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            required
-          />
-        </label>
-        <div className="form-row">
-          <label>
-            Giá (VNĐ)
-            <input
-              type="number"
-              min={0}
-              value={form.price}
-              onChange={(e) => setForm({ ...form, price: Number(e.target.value) })}
-              required
-            />
-          </label>
-          <label>
-            Tồn kho
-            <input
-              type="number"
-              min={0}
-              value={form.stock}
-              onChange={(e) => setForm({ ...form, stock: Number(e.target.value) })}
-              required
-            />
-          </label>
-          <label>
-            Danh mục
-            <select
-              value={form.categoryId}
-              onChange={(e) => setForm({ ...form, categoryId: Number(e.target.value) })}
-              required
-            >
-              <option value={0}>-- Chọn danh mục --</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
+      <header className="admin-products-heading">
+        <div>
+          <span className="section-kicker">QUẢN LÝ CỬA HÀNG</span>
+          <h1>Quản trị sản phẩm</h1>
+          <p>Thêm mới, cập nhật và quản lý hàng hóa trong cửa hàng.</p>
         </div>
-        <label>
-          Link ảnh (tùy chọn)
-          <input
-            value={form.image}
-            onChange={(e) => setForm({ ...form, image: e.target.value })}
-            placeholder="https://placehold.co/400x300?text=MelShop"
-          />
-        </label>
-        <label>
-          Mô tả
-          <textarea
-            rows={2}
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-          />
-        </label>
+        <button
+          className="admin-add-button"
+          type="button"
+          onClick={() => {
+            setForm(EMPTY);
+            setError("");
+            setShowAddModal(true);
+          }}
+        >
+          <span aria-hidden="true">＋</span> Thêm sản phẩm
+        </button>
+      </header>
 
-        {error && <p className="error">{error}</p>}
-        {message && <p className="success">{message}</p>}
+      {message && <p className="admin-product-message" role="status">{message}</p>}
 
-        <div className="admin-actions">
-          <button className="btn" type="submit">
-            {editingId ? "Lưu thay đổi" : "Thêm sản phẩm"}
-          </button>
-          {editingId && (
-            <button type="button" className="btn-secondary" onClick={resetForm}>
-              Hủy
-            </button>
-          )}
+      {showAddModal && (
+        <div className="admin-modal-backdrop" onMouseDown={closeAddModal}>
+          <section
+            className="admin-add-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="add-product-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <header className="admin-add-modal-heading">
+              <div>
+                <span className="section-kicker">KHO SẢN PHẨM</span>
+                <h2 id="add-product-title">Thêm sản phẩm mới</h2>
+                <p>Nhập thông tin mặt hàng để đăng bán trong cửa hàng.</p>
+              </div>
+              <button className="admin-modal-close" type="button" onClick={closeAddModal} aria-label="Đóng cửa sổ" disabled={saving}>×</button>
+            </header>
+
+            <form className="admin-add-form" onSubmit={handleSubmit}>
+              <label>
+                Tên sản phẩm
+                <input
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  maxLength={180}
+                  autoFocus
+                  required
+                />
+              </label>
+              <div className="admin-add-form-row">
+                <label>
+                  Giá bán (VNĐ)
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.price}
+                    onChange={(e) => setForm({ ...form, price: Number(e.target.value) })}
+                    required
+                  />
+                </label>
+                <label>
+                  Tồn kho
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.stock}
+                    onChange={(e) => setForm({ ...form, stock: Number(e.target.value) })}
+                    required
+                  />
+                </label>
+                <label>
+                  Danh mục
+                  <select
+                    value={form.categoryId}
+                    onChange={(e) => setForm({ ...form, categoryId: Number(e.target.value) })}
+                    required
+                  >
+                    <option value={0} disabled>Chọn danh mục</option>
+                    {categories.map((category) => (
+                      <option key={category.id} value={category.id}>{category.name}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <label>
+                Link ảnh (không bắt buộc)
+                <input
+                  type="url"
+                  value={form.image}
+                  onChange={(e) => setForm({ ...form, image: e.target.value })}
+                  placeholder="https://..."
+                />
+              </label>
+              <label>
+                Mô tả sản phẩm
+                <textarea
+                  rows={3}
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                />
+              </label>
+
+              {error && <p className="error" role="alert">{error}</p>}
+
+              <footer className="admin-add-modal-actions">
+                <button className="admin-modal-cancel" type="button" onClick={closeAddModal} disabled={saving}>Hủy</button>
+                <button className="admin-add-button" type="submit" disabled={saving}>
+                  {saving ? "Đang thêm..." : "Thêm sản phẩm"}
+                </button>
+              </footer>
+            </form>
+          </section>
         </div>
-      </form>
+      )}
 
       {loading ? (
         <p className="status">Đang tải danh sách...</p>
@@ -201,7 +227,7 @@ export default function AdminProductsPage() {
                 <td>{formatPrice(p.price)}</td>
                 <td>{p.stock}</td>
                 <td className="admin-actions">
-                  <button type="button" onClick={() => handleEdit(p)}>Sửa</button>
+                  <Link className="admin-edit-link" to={`/admin/products/${p.id}/edit`}>Sửa</Link>
                   <button type="button" onClick={() => handleDelete(p)}>Xóa</button>
                 </td>
               </tr>

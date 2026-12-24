@@ -5,8 +5,11 @@ import Pagination from "../components/Pagination";
 import type { Category, ProductPage, ProductSort } from "../types/api";
 import { getCategories, getProducts } from "../services/productService";
 import { getErrorMessage } from "../services/api";
+import { useAuth } from "../hooks/useAuth";
+import { Link } from "react-router";
 
 export default function HomePage() {
+  const { user } = useAuth();
   const [data, setData] = useState<ProductPage | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,13 +64,16 @@ export default function HomePage() {
               Tìm kiếm sản phẩm, lọc theo danh mục và đặt hàng trong vài bước đơn
               giản.
             </p>
-            <a
-              className="hero-cta"
-              href="#products"
-            >
-              Khám phá sản phẩm{" "}
-              <span aria-hidden="true">↓</span>
-            </a>
+            <div className="hero-actions">
+              <a className="hero-cta" href="#products">
+                Khám phá sản phẩm <span aria-hidden="true">↓</span>
+              </a>
+              {user?.role === "admin" && (
+                <Link className="hero-admin-cta" to="/admin/products">
+                  Quản lý sản phẩm <span aria-hidden="true">↗</span>
+                </Link>
+              )}
+            </div>
           </div>
           <div className="hero-badge" aria-hidden="true">
             <span>MELAINE</span>
