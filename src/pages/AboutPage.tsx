@@ -4,14 +4,14 @@ export default function AboutPage() {
   return (
     <div className="container about-page">
       <div className="about-hero">
-        <span className="eyebrow">Về ShopMini</span>
+        <span className="eyebrow">Về Melaine Shopping</span>
         <h1>
           Chọn nhanh.
           <br />
           <span>Mua thật dễ.</span>
         </h1>
         <p>
-          ShopMini là cửa hàng demo với trải nghiệm mua sắm gọn gàng, tiện lợi và
+          Melaine Shopping (MelShop) là cửa hàng demo với trải nghiệm mua sắm gọn gàng, tiện lợi và
           được xây dựng bằng React + TypeScript.
         </p>
         <Link className="primary-link" to="/">

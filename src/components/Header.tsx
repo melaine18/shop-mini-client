@@ -7,8 +7,8 @@ export default function Header() {
 const { user, logout } = useAuth();  return (
     <header className="header">
       <div className="container header-inner">
-        <Link to="/" className="logo" aria-label="ShopMini trang chủ">
-          shop<span>mini</span>
+        <Link to="/" className="logo" aria-label="Melaine Shopping - MelShop, trang chủ">
+          Mel<span>Shop</span>
           <i>.</i>
         </Link>
         <nav className="nav" aria-label="Điều hướng chính">

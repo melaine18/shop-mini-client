@@ -51,7 +51,7 @@ export default function HomePage() {
       <section className="hero">
         <div className="container hero-inner">
           <div className="hero-copy">
-            <span className="eyebrow">Chào mừng đến ShopMini</span>
+            <span className="eyebrow">Chào mừng đến Melaine Shopping</span>
             <h1>
               Mua sắm dễ dàng,
               <br />
@@ -70,8 +70,8 @@ export default function HomePage() {
             </a>
           </div>
           <div className="hero-badge" aria-hidden="true">
-            <span>SHOP</span>
-            <strong>mini</strong>
+            <span>MELAINE</span>
+            <strong>MelShop</strong>
             <small>Mỗi ngày</small>
           </div>
           <span

@@ -151,7 +151,7 @@ export default function AdminProductsPage() {
           <input
             value={form.image}
             onChange={(e) => setForm({ ...form, image: e.target.value })}
-            placeholder="https://placehold.co/400x300?text=ShopMini"
+            placeholder="https://placehold.co/400x300?text=MelShop"
           />
         </label>
         <label>

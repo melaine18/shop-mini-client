@@ -12,7 +12,7 @@ export default function ProductCard({ product }: Props) {
     <article className="product-card">
       <Link to={`/products/${product.id}`} className="product-image">
         <img
-          src={product.image || "https://placehold.co/400x300?text=ShopMini"}
+          src={product.image || "https://placehold.co/400x300?text=MelShop"}
           alt={product.name}
         />
         {outOfStock ? (
