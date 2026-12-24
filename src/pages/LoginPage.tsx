@@ -31,6 +31,9 @@ export default function LoginPage() {
 
   return (
     <div className="container auth-page">
+      <Link to="/" className="auth-brand" aria-label="ShopMini trang chủ">
+        shop<span>mini</span><i>.</i>
+      </Link>
       <form className="form" onSubmit={handleSubmit}>
         <h2>Đăng nhập</h2>
         <label>

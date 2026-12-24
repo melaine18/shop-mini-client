@@ -36,6 +36,9 @@ export default function RegisterPage() {
 
   return (
     <div className="container auth-page">
+      <Link to="/" className="auth-brand" aria-label="ShopMini trang chủ">
+        shop<span>mini</span><i>.</i>
+      </Link>
       <form className="form" onSubmit={handleSubmit}>
         <h2>Đăng ký</h2>
         <label>
